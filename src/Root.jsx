@@ -55,7 +55,13 @@ const OpeningScene = () => {
             2D ANIMATION STUDIO
           </div>
 
-          <AudioEngine />
+          <AudioEngine
+            voiceSrc="/Vta_VID_20261127_023817_640.aac"
+            voiceVolume={1}
+            voiceStart={0}
+            voiceFadeIn={0}
+            voiceFadeOut={0}
+          />
         </div>
       </Camera>
     </Transition>
@@ -67,7 +73,7 @@ const MainAnimation = () => {
     {
       id: "opening",
       from: 0,
-      durationInFrames: 150,
+      durationInFrames: 1560,
       component: <OpeningScene />,
     },
   ];
@@ -79,7 +85,7 @@ export const RemotionRoot = () => (
   <Composition
     id="Main"
     component={MainAnimation}
-    durationInFrames={150}
+    durationInFrames={1560}
     fps={30}
     width={1920}
     height={1080}
