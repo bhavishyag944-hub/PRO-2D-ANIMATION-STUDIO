@@ -1,6 +1,10 @@
 
 import React from "react";
-import { Composition, useCurrentFrame } from "remotion";
+import {
+  Composition,
+  useCurrentFrame,
+  staticFile,
+} from "remotion";
 
 import { Character } from "./Character";
 import { Background } from "./Background";
@@ -37,7 +41,10 @@ const OpeningScene = () => {
               zIndex: 2,
             }}
           >
-            <Character expression="happy" speaking={true} />
+            <Character
+              expression="happy"
+              speaking={true}
+            />
           </div>
 
           <div
@@ -56,7 +63,9 @@ const OpeningScene = () => {
           </div>
 
           <AudioEngine
-            voiceSrc="/Vta_VID_20261127_023817_640.aac"
+            voiceSrc={staticFile(
+              "Vta_VID_20261127_023817_640.aac"
+            )}
             voiceVolume={1}
             voiceStart={0}
             voiceFadeIn={0}
