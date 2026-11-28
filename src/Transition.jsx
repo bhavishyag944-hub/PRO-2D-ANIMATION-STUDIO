@@ -4,9 +4,14 @@ import {
   useCurrentFrame,
   useVideoConfig,
   interpolate,
+  Easing,
 } from "remotion";
 
-export const Transition = ({ children, duration = 30 }) => {
+export const Transition = ({
+  children,
+  duration = 30,
+  type = "fade",
+}) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 
@@ -15,30 +20,39 @@ export const Transition = ({ children, duration = 30 }) => {
     Math.floor(durationInFrames / 2)
   );
 
-  const opacity = interpolate(
+  const progress = interpolate(
     frame,
-    [
-      0,
-      fadeDuration,
-      durationInFrames - fadeDuration,
-      durationInFrames,
-    ],
-    [0, 1, 1, 0],
+    [0, durationInFrames],
+    [0, 1],
     {
+      easing: Easing.inOut(Easing.ease),
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     }
   );
 
-  const scale = interpolate(
-    frame,
-    [0, durationInFrames],
-    [1.08, 1.04],
-    {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-    }
-  );
+  const opacity =
+    type === "none"
+      ? 1
+      : interpolate(
+          frame,
+          [0, fadeDuration, durationInFrames - fadeDuration, durationInFrames],
+          [0, 1, 1, 0],
+          {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }
+        );
+
+  const scale =
+    type === "zoom"
+      ? interpolate(progress, [0, 1], [1.15, 1])
+      : 1;
+
+  const translateX =
+    type === "slide"
+      ? interpolate(progress, [0, 1], [150, 0])
+      : 0;
 
   return (
     <div
@@ -46,7 +60,7 @@ export const Transition = ({ children, duration = 30 }) => {
         width: "100%",
         height: "100%",
         opacity,
-        transform: `scale(${scale})`,
+        transform: `translateX(${translateX}px) scale(${scale})`,
         overflow: "hidden",
       }}
     >
