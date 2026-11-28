@@ -1,13 +1,15 @@
 
 import React from "react";
 import { Composition, useCurrentFrame } from "remotion";
+
 import { Character } from "./Character";
 import { Background } from "./Background";
 import { Camera } from "./Camera";
 import { AudioEngine } from "./AudioEngine";
 import { Transition } from "./Transition";
+import { SceneManager } from "./SceneManager";
 
-const MainAnimation = () => {
+const OpeningScene = () => {
   const frame = useCurrentFrame();
   const bounce = Math.sin(frame * 0.12) * 10;
 
@@ -58,6 +60,19 @@ const MainAnimation = () => {
       </Camera>
     </Transition>
   );
+};
+
+const MainAnimation = () => {
+  const scenes = [
+    {
+      id: "opening",
+      from: 0,
+      durationInFrames: 150,
+      component: <OpeningScene />,
+    },
+  ];
+
+  return <SceneManager scenes={scenes} />;
 };
 
 export const RemotionRoot = () => (
