@@ -4,24 +4,42 @@ import {
   useCurrentFrame,
   useVideoConfig,
   interpolate,
+  Easing,
 } from "remotion";
 
-export const Camera = ({ children }) => {
+export const Camera = ({
+  children,
+  zoomEnabled = true,
+  panEnabled = true,
+  zoomStrength = 0.12,
+  panStrength = 1,
+  zoomDirection = "in",
+}) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 
-  const zoom = interpolate(
-    frame,
-    [0, durationInFrames],
-    [1, 1.12],
-    {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-    }
-  );
+  const zoom = zoomEnabled
+    ? interpolate(
+        frame,
+        [0, durationInFrames],
+        zoomDirection === "out"
+          ? [1 + zoomStrength, 1]
+          : [1, 1 + zoomStrength],
+        {
+          easing: Easing.inOut(Easing.ease),
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        }
+      )
+    : 1;
 
-  const panX = Math.sin(frame * 0.025) * 25;
-  const panY = Math.cos(frame * 0.02) * 12;
+  const panX = panEnabled
+    ? Math.sin(frame * 0.025) * 25 * panStrength
+    : 0;
+
+  const panY = panEnabled
+    ? Math.cos(frame * 0.02) * 12 * panStrength
+    : 0;
 
   return (
     <div
