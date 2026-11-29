@@ -30,11 +30,21 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
-      - name: Install Dependencies
+      - name: Install Node Dependencies
         run: npm install
+
+      - name: Check Audio File
+        run: |
+          ls -lh public/
+          test -f public/Vta_VID_20261127_023817_640.aac
 
       - name: Analyze Voiceover Audio
         run: python analyze_audio.py
+
+      - name: Verify Lip Sync Data
+        run: |
+          test -f src/lipsync-data.json
+          python -c "import json; d=json.load(open('src/lipsync-data.json')); print('FPS:', d['fps']); print('Frames:', d['durationFrames']); print('Audio analysis verified')"
 
       - name: Render Animation
         run: |
@@ -46,3 +56,11 @@ jobs:
         with:
           name: animation-video
           path: out/video.mp4
+          if-no-files-found: error
+
+      - name: Upload Lip Sync Data
+        uses: actions/upload-artifact@v4
+        with:
+          name: lipsync-data
+          path: src/lipsync-data.json
+          if-no-files-found: error
