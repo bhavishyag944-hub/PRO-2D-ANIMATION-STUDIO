@@ -1,3 +1,4 @@
+
 name: 2D Animation Cloud Renderer
 
 on:
@@ -19,16 +20,24 @@ jobs:
         with:
           node-version: 20
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
       - name: Install Dependencies
         run: npm install
 
-      
+      - name: Analyze Voiceover Audio
+        run: python analyze_audio.py
+
       - name: Render Animation
         run: |
-          echo "Checking project files"
-          pwd
-          ls -la
-          ls -la src
           mkdir -p out
           npx remotion render ./src/index.jsx Main ./out/video.mp4
 
@@ -37,4 +46,3 @@ jobs:
         with:
           name: animation-video
           path: out/video.mp4
-          
